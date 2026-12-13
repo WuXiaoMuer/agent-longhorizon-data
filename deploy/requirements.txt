@@ -1,0 +1,5 @@
+pyyaml>=6.0
+requests>=2.31
+# SGLang 由官方基础镜像提供，此处不重复声明。
+# 若需在本地 CPU 环境跑最小验证，可安装：
+#   pip install "sglang[all]"
