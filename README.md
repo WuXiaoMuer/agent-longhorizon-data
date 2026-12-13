@@ -184,4 +184,4 @@ Apache-2.0
 
 ---
 
-<sub>作者：[WuXiaoMuer](https://github.com/WuXiaoMuer) · 2026</sub>
+<sub>作者：[雾削木](https://github.com/WuXiaoMuer) · 2026</sub>

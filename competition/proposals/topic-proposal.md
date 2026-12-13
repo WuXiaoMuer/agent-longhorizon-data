@@ -2,7 +2,7 @@
 
 > 面向外部开源活动提交的主选方向提案。
 > 提交版（受平台 1024 字符限制）与展开版（本文件）分离保存。
-> 公开身份：GitHub [@WuXiaoMuer](https://github.com/WuXiaoMuer)
+> 公开身份：GitHub [@雾削木](https://github.com/WuXiaoMuer)
 
 ---
 

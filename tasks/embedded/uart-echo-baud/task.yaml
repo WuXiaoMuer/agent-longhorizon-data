@@ -51,5 +51,5 @@ forbidden:
   - pattern: "uart.h"
 
 meta:
-  author: WuXiaoMuer
+  author: 雾削木
   license: Apache-2.0
