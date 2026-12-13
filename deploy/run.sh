@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # =============================================================================
 # Firmware Trace · 一键启动脚本
 #
@@ -34,9 +34,11 @@ SGLANG_HOST="${SGLANG_HOST:-127.0.0.1}"
 SGLANG_PORT="${SGLANG_PORT:-30000}"
 MODEL_PATH="${MODEL_PATH:-/models/Qwen4-35B-A3B}"
 MODEL_NAME="${MODEL_NAME:-qwen4-35b-a3b}"
-TASK_FILE="${TASK_FILE:-tasks/embedded/uart-echo-baud/task.yaml}"
+TASK_FILE="${TASK_FILE:-tasks/embedded/uart-baud-fix/task.yaml}"
 TRACE_OUT="${TRACE_OUT:-traces/latest.json}"
 SGLANG_LOG="${SGLANG_LOG:-logs/sglang.log}"
+EXPORT_DATA="${EXPORT_DATA:-0}"        # 1 = 执行后导出数据集
+EXPORT_DIR="${EXPORT_DIR:-exports}"    # 导出目录
 # ------------------------------
 
 MODE="full"
@@ -44,8 +46,9 @@ for arg in "$@"; do
   case "$arg" in
     --offline)    MODE="offline" ;;
     --serve-only) MODE="serve-only" ;;
+    --export)     EXPORT_DATA=1 ;;
     --help|-h)
-      sed -n '2,22p' "$0"
+      sed -n '2,26p' "$0"
       exit 0
       ;;
     *) echo "未知参数: $arg" >&2; exit 1 ;;
@@ -217,6 +220,15 @@ PY
   log "轨迹已保存: $TRACE_OUT"
 else
   die "未生成轨迹文件"
+fi
+
+# =============================================================================
+# Step 4 · 导出数据集（可选）
+# =============================================================================
+if [ "$EXPORT_DATA" = "1" ]; then
+  log "导出数据集到 $EXPORT_DIR"
+  $PY -m runner.exporter_cli --agent fix --out "$EXPORT_DIR"
+  ok "导出完成: $EXPORT_DIR"
 fi
 
 log "完成"

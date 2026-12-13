@@ -112,6 +112,9 @@ python tests/test_m2_suite.py  # 任务集级别
 
 # 批量执行整个任务集
 python tasks/embedded/_common/run_all.py --agent fix
+
+# 导出数据集（SFT / RL / benchmark）
+python -m runner.exporter_cli --agent fix --out exports/
 ```
 
 首次运行需要 `pip install pyyaml`。
@@ -128,11 +131,13 @@ agent-longhorizon-data/
 │   ├── task-schema.md       任务定义规范与 reset 契约
 │   ├── trace-format.md      轨迹格式规范
 │   └── decisions.md         设计决策记录（ADR）
-├── runner/                  环境层 / 记录层 / 验证层 / CLI
+├── runner/                  环境层 / 记录层 / 验证层 / 导出层 / CLI
 │   ├── environment.py       Workspace、reset、执行、副作用 diff
 │   ├── recorder.py          Recorder：动作 → 结构化 Turn
 │   ├── verifier.py          Verifier：断言执行与判定
+│   ├── exporter.py          Exporter：SFT / RL / benchmark 三格式导出
 │   ├── sglang_agent.py      SGLang 驱动的长程 Agent
+│   ├── exporter_cli.py      导出器 CLI
 │   └── cli.py               执行器
 ├── tasks/embedded/            10 个嵌入式固件调试任务
 │   ├── uart-baud-fix/        每个任务一个目录
@@ -146,7 +151,8 @@ agent-longhorizon-data/
 ├── competition/proposals/   课题提案材料
 └── tests/                   自测
     ├── test_m1.py            单任务端到端（6 项）
-    └── test_m2_suite.py      任务集级别（7 项）
+    ├── test_m2_suite.py      任务集级别（7 项）
+    └── test_m3_export.py     导出层（9 项）
 ```
 
 ---
@@ -164,8 +170,10 @@ agent-longhorizon-data/
 | 任务集规模 | 10 个嵌入式任务 | ✅ |
 | 任务可解性 | 参考解法 10/10 PASS | ✅ |
 | 断言区分力 | noop agent 10/10 FAIL，0 误通过 | ✅ |
+| 数据导出 | SFT / RL / benchmark 三格式 | ✅ |
 
-任务集详见 [docs/task-suite.md](docs/task-suite.md)。
+任务集详见 [docs/task-suite.md](docs/task-suite.md)，
+导出格式详见 [docs/export-format.md](docs/export-format.md)。
 
 ---
 
@@ -176,7 +184,7 @@ agent-longhorizon-data/
 | M0 | 仓库骨架、设计文档、任务 schema | ✅ 完成 |
 | M1 | 单任务跑通：reset → 执行 → 记录 → 验证 | ✅ 完成 |
 | M2 | 嵌入式任务集 ≥ 10 条，覆盖编译/烧录/串口/时序 | ✅ 完成 |
-| M3 | 导出 SFT 与 benchmark 双格式，附复现脚本 | 进行中 |
+| M3 | 导出 SFT 与 benchmark 双格式，附复现脚本 | ✅ 完成 |
 | M4 | 无硬件环境（QEMU）全链路复现验证 | 待办 |
 
 ---
