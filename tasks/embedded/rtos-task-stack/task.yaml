@@ -1,0 +1,38 @@
+id: rtos-task-stack
+title: 修复 RTOS 任务栈不足
+scenario: embedded
+difficulty: 3
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  UART 接收任务在高负载下触发栈溢出保护。
+  
+  排查方向：任务栈配置 TASK_STACK_BYTES 当前是 128 字节，
+  而 uart_rx_task 每处理一个字符就要消耗 48 字节栈，
+  处理 "PING\r\n" 共 6 个字符，栈早已耗尽。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. src/uart.c 中 TASK_STACK_BYTES 的值不小于 512
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+  - file: { path: 'src/uart.c', contains: 'TASK_STACK_BYTES 512' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

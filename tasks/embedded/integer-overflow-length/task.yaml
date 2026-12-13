@@ -1,0 +1,38 @@
+id: integer-overflow-length
+title: 修复缓冲区长度计算溢出
+scenario: embedded
+difficulty: 4
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  准备缓冲区时长度计算异常，缓冲区内容不完整。
+  
+  排查方向：total_len() 用 uint32_t 相乘。当 len 和 count 都较大时
+  （各 16 位），乘积可能超过 32 位上限而回绕。调用方因此拿到一个
+  偏小的 need 值，prepare_buffer 只填了一部分。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. src/uart.c 中 total_len 的返回值类型为 uint64_t，或计算时做了 64 位提升
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+  - file: { path: 'src/uart.c', contains: 'uint64_t' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

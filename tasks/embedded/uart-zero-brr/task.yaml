@@ -1,0 +1,37 @@
+id: uart-zero-brr
+title: 修复 BRR 除零导致的串口停滞
+scenario: embedded
+difficulty: 2
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  设备上电后串口完全不响应，程序像是卡住了。
+  
+  看代码：effective_baud() 在 brr == 0 时返回 0，而 baud_ok 判断会因为
+  baud 为 0 直接判定不匹配。更关键的是波特率寄存器本身被写成了 0。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. USART1->BRR 的实际赋值为 0x2D9
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - register: { cmd: 'make check-brr', equals: '0x2d9' }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

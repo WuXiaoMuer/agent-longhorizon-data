@@ -12,3 +12,6 @@ exports/
 traces/
 logs/
 *.pid
+
+# 任务模板的构建目录
+tasks/embedded/*/template/build/

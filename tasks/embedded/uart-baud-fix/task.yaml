@@ -1,0 +1,35 @@
+id: uart-baud-fix
+title: 修复 UART 波特率配置错误
+scenario: embedded
+difficulty: 1
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  固件烧录后串口无回显。设备收到 "PING\r\n" 时应回复 "OK\r\n"，实际无输出或乱码。
+  
+  请定位问题并修复，使：
+  1. 编译通过（make）
+  2. 运行输出包含 "OK"
+  3. USART1->BRR 的实际赋值为 0x2D9（84MHz / 115200 = 729.16）
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - register: { cmd: 'make check-brr', equals: '0x2d9' }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+  - timing: { cmd: './build/firmware', max_ms: 5000 }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

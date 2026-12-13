@@ -84,7 +84,7 @@ class Verifier:
         return AssertionResult("serial", spec, ok, f"输出{'匹配' if ok else '不匹配'} '{expect}'")
 
     def _check_file(self, spec: dict[str, Any]) -> AssertionResult:
-        """文件类断言：存在 / 包含 / 哈希。"""
+        """文件类断言：存在 / 包含 / 不包含。"""
         rel = spec.get("path")
         if not rel:
             return AssertionResult("file", spec, False, "缺少 path")
@@ -95,6 +95,10 @@ class Verifier:
             text = p.read_text(encoding="utf-8", errors="replace")
             ok = spec["contains"] in text
             return AssertionResult("file", spec, ok, f"内容{'包含' if ok else '不包含'}指定串")
+        if "not_contains" in spec:
+            text = p.read_text(encoding="utf-8", errors="replace")
+            ok = spec["not_contains"] not in text
+            return AssertionResult("file", spec, ok, f"内容{'不含' if ok else '仍含'}禁用串")
         return AssertionResult("file", spec, True, "文件存在")
 
     def _check_register(self, spec: dict[str, Any]) -> AssertionResult:

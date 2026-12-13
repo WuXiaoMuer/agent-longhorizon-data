@@ -1,0 +1,38 @@
+id: link-missing-symbol
+title: 修复链接期未定义符号
+scenario: embedded
+difficulty: 2
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  编译报错，链接失败：
+  
+  ```
+  undefined reference to `sensor_init'
+  ```
+  
+  sensor_init 的实现明明在工程里。请找出为什么链接器找不到它，
+  并修复到 make 能通过。
+  
+  要求：
+  1. make 成功（退出码 0）
+  2. 运行输出包含 "OK"
+  
+  允许修改：src/、include/、Makefile
+  不得修改：app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+
+forbidden:
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

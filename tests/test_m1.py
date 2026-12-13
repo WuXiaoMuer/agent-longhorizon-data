@@ -1,4 +1,4 @@
-"""M1 端到端自测
+﻿"""M1 端到端自测
 
 覆盖：
 - PASS 路径：修好 BRR 后全部断言通过
@@ -24,7 +24,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from runner.cli import TaskRunner, demo_agent_fix_baud, demo_agent_noop  # noqa: E402
 
-TASK = REPO_ROOT / "tasks" / "embedded" / "uart-echo-baud" / "task.yaml"
+TASK = REPO_ROOT / "tasks" / "embedded" / "uart-baud-fix" / "task.yaml"
 
 
 def _run(agent, workdir: Path) -> dict:

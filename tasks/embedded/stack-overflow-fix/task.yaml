@@ -1,0 +1,38 @@
+id: stack-overflow-fix
+title: 修复栈上缓冲区过大导致的溢出
+scenario: embedded
+difficulty: 3
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  程序在真实设备上跑起来会崩溃或随机行为，串口输出乱码。
+  
+  原因线索：main.c 里 build_frame() 在栈上申请了一个 8KB 的数组，
+  但目标 MCU 的栈只有几 KB。编译时加了 -Wall -Wextra 却没有报警，
+  因为数组大小是编译期已知的合法常量——问题不在编译警告。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. src/main.c 中不再存在大于 1024 字节的栈数组
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+  - file: { path: 'src/main.c', not_contains: 'char frame[8192]' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

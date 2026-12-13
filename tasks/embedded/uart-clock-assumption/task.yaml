@@ -1,0 +1,37 @@
+id: uart-clock-assumption
+title: 修正波特率计算中的时钟假设
+scenario: embedded
+difficulty: 3
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  串口输出乱码，不是无回显而是字符错误。
+  
+  代码里 BRR 的计算用了错误的时钟频率。请注意：APB2 预分频为 1 时，
+  APB2 时钟等于系统主频 84MHz，而不是 42MHz。AHB 分频不影响 APB2。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. USART1->BRR 的实际赋值为 0x2D9
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - register: { cmd: 'make check-brr', equals: '0x2d9' }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

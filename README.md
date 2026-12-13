@@ -101,13 +101,17 @@ git clone https://github.com/WuXiaoMuer/agent-longhorizon-data.git
 cd agent-longhorizon-data
 
 # 跑通一个任务
-python -m runner.cli run tasks/embedded/uart-echo-baud/task.yaml --agent fix
+python -m runner.cli run tasks/embedded/uart-baud-fix/task.yaml --agent fix
 
 # 对照：Agent 不做任何修改
-python -m runner.cli run tasks/embedded/uart-echo-baud/task.yaml --agent noop
+python -m runner.cli run tasks/embedded/uart-baud-fix/task.yaml --agent noop
 
 # 跑自测
-python tests/test_m1.py
+python tests/test_m1.py        # 单任务端到端
+python tests/test_m2_suite.py  # 任务集级别
+
+# 批量执行整个任务集
+python tasks/embedded/_common/run_all.py --agent fix
 ```
 
 首次运行需要 `pip install pyyaml`。
@@ -130,15 +134,19 @@ agent-longhorizon-data/
 │   ├── verifier.py          Verifier：断言执行与判定
 │   ├── sglang_agent.py      SGLang 驱动的长程 Agent
 │   └── cli.py               执行器
-├── tasks/embedded/uart-echo-baud/
-│   ├── task.yaml            任务定义（含断言集）
-│   └── template/            可编译的最小固件工程
+├── tasks/embedded/            10 个嵌入式固件调试任务
+│   ├── uart-baud-fix/        每个任务一个目录
+│   │   ├── task.yaml         任务定义（含断言集）
+│   │   └── template/         可编译的最小固件工程
+│   └── _common/              任务生成器、参考解法、批量执行器
 ├── deploy/                  部署与演示材料
 │   ├── run.sh               一键启动脚本
 │   ├── Dockerfile
 │   └── docs/demo-video-script.md
 ├── competition/proposals/   课题提案材料
-└── tests/test_m1.py         端到端自测（6 项）
+└── tests/                   自测
+    ├── test_m1.py            单任务端到端（6 项）
+    └── test_m2_suite.py      任务集级别（7 项）
 ```
 
 ---
@@ -153,8 +161,11 @@ agent-longhorizon-data/
 | forbidden 拦截 | 修改 Makefile 被判失败 | ✅ |
 | 副作用入轨 | 每轮携带 files_changed + state_hash | ✅ |
 | 跨平台执行 | Windows 下用 POSIX shell 保证行为一致 | ✅ |
+| 任务集规模 | 10 个嵌入式任务 | ✅ |
+| 任务可解性 | 参考解法 10/10 PASS | ✅ |
+| 断言区分力 | noop agent 10/10 FAIL，0 误通过 | ✅ |
 
-6 项端到端自测全部通过。
+任务集详见 [docs/task-suite.md](docs/task-suite.md)。
 
 ---
 
@@ -164,8 +175,8 @@ agent-longhorizon-data/
 |---|---|---|
 | M0 | 仓库骨架、设计文档、任务 schema | ✅ 完成 |
 | M1 | 单任务跑通：reset → 执行 → 记录 → 验证 | ✅ 完成 |
-| M2 | 嵌入式任务集 ≥ 10 条，覆盖编译/烧录/串口/时序 | 进行中 |
-| M3 | 导出 SFT 与 benchmark 双格式，附复现脚本 | 待办 |
+| M2 | 嵌入式任务集 ≥ 10 条，覆盖编译/烧录/串口/时序 | ✅ 完成 |
+| M3 | 导出 SFT 与 benchmark 双格式，附复现脚本 | 进行中 |
 | M4 | 无硬件环境（QEMU）全链路复现验证 | 待办 |
 
 ---

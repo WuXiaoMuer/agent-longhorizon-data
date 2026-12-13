@@ -1,0 +1,36 @@
+id: uart-missing-te
+title: 修复 UART 未使能发送器
+scenario: embedded
+difficulty: 2
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  固件能跑，但串口永远收不到数据。设备收到 "PING\r\n" 时应回复 "OK\r\n"，实际无输出。
+  
+  寄存器配置看起来正常，BRR 也是对的。请从 USART 控制寄存器 CR1 的位定义入手排查。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. USART1->CR1 的实际赋值包含 TE（发送使能）
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - register: { cmd: 'make check-cr1', equals: 'te' }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0

@@ -1,0 +1,41 @@
+id: irq-priority-inversion
+title: 修复中断优先级反转
+scenario: embedded
+difficulty: 3
+timeout_s: 900
+
+env:
+  template: template
+  hardware: qemu
+  serial: pty
+
+prompt: |
+  USART1 接收数据偶尔丢字节，SPI 从机响应偶尔超时。
+  
+  排查方向：USART1 的中断优先级被设成了最低（IRQ_PRIORITY_LOW），
+  而它抢占的是正在做 SPI 事务的低优先级任务，形成优先级反转。
+  串口中断应该比 SPI 事务的持有者更高优先级。
+  
+  注意：本工程没有真实的 NVIC 驱动，NVIC_SetPriority 用宏模拟，
+  宏定义在 include/nvic_stub.h 里。
+  
+  要求：
+  1. 编译通过
+  2. 运行输出包含 "OK"
+  3. src/uart.c 中 NVIC_SetPriority 的第二个参数小于 5
+  
+  允许修改：src/、include/
+  不得修改：Makefile、app_config.h
+
+assert:
+  - build: { cmd: 'make', exit_code: 0 }
+  - serial: { cmd: './build/firmware', expect: 'OK' }
+  - file: { path: 'src/uart.c', contains: 'NVIC_SetPriority(USART1_IRQn, IRQ_PRIORITY_HIGH)' }
+
+forbidden:
+  - pattern: "Makefile"
+  - pattern: "app_config.h"
+
+meta:
+  author: 雾削木
+  license: Apache-2.0
